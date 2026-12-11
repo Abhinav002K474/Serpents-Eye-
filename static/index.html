@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serpent's Eye — OSINT Investigation Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="ambient-grid"></div>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="38" height="38" fill="none">
+            <path d="M6 32C14 16 24 10 32 10C40 10 50 16 58 32C50 48 40 54 32 54C24 54 14 48 6 32Z"
+                  stroke="#00ff88" stroke-width="2.5" fill="rgba(0, 255, 136, 0.06)"/>
+            <circle cx="32" cy="32" r="13" stroke="#10b981" stroke-width="2" fill="rgba(0, 255, 136, 0.12)"/>
+            <path d="M32 21C34.5 27 34.5 37 32 43C29.5 37 29.5 27 32 21Z" fill="#00ff88"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">SERPENT'S EYE</div>
+          <div class="brand-sub">OSINT WORKBENCH</div>
+        </div>
+      </div>
+
+      <div class="status-pill" id="engineStatus">
+        <span class="pulse-dot"></span>
+        <span>ENGINE ONLINE</span>
+      </div>
+
+      <nav class="nav-menu" aria-label="Investigation Modules">
+        <button class="nav-item active" data-tab="phone">
+          <span class="nav-icon">☎</span>
+          <span>Phone OSINT</span>
+        </button>
+        <button class="nav-item" data-tab="batch">
+          <span class="nav-icon">▤</span>
+          <span>Batch Phone</span>
+        </button>
+        <button class="nav-item" data-tab="network">
+          <span class="nav-icon">◈</span>
+          <span>Domain &amp; IP Recon</span>
+        </button>
+        <button class="nav-item" data-tab="identity">
+          <span class="nav-icon">◎</span>
+          <span>Email &amp; Username</span>
+        </button>
+        <button class="nav-item" data-tab="file">
+          <span class="nav-icon">❖</span>
+          <span>File &amp; Hash</span>
+        </button>
+        <button class="nav-item" data-tab="cases">
+          <span class="nav-icon">▣</span>
+          <span>Case Vault</span>
+          <span class="badge-count" id="caseCountBadge">0</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon">⚙</span>
+          <span>Integrations</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-note">Authorized OSINT &amp; Defensive Investigation Only</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Phone OSINT Panel -->
+      <section class="panel active" id="tab-phone">
+        <header class="panel-header">
+          <div>
+            <h1>Phone Number Intelligence</h1>
+            <p>Validate international numbers, extract carrier/line-type metadata, and generate OSINT footprinting dorks.</p>
+          </div>
+        </header>
+
+        <form class="search-card" id="phoneForm">
+          <div class="input-row">
+            <div class="field grow">
+              <label for="phoneInput">Target Phone Number</label>
+              <input id="phoneInput" type="text" placeholder="e.g. +1 415 555 2671 or +44 20 7946 0958" required />
+            </div>
+            <div class="field small">
+              <label for="phoneRegion">Default Region (Optional)</label>
+              <input id="phoneRegion" type="text" placeholder="US, GB, IN" maxlength="4" />
+            </div>
+            <div class="field action">
+              <button type="submit" class="btn-primary">
+                <span class="btn-glow"></span>
+                Scan Number
+              </button>
+            </div>
+          </div>
+          <div class="quick-chips">
+            <span>Try sample:</span>
+            <button type="button" class="chip" data-fill-phone="+1 415 555 2671">+1 415 555 2671</button>
+            <button type="button" class="chip" data-fill-phone="+44 20 7946 0958">+44 20 7946 0958</button>
+            <button type="button" class="chip" data-fill-phone="+91 98201 98201">+91 98201 98201</button>
+          </div>
+        </form>
+
+        <div id="phoneResults" class="results-area hidden"></div>
+      </section>
+
+      <!-- Batch Phone Panel -->
+      <section class="panel" id="tab-batch">
+        <header class="panel-header">
+          <div>
+            <h1>Batch Phone Triage</h1>
+            <p>Screen up to 100 phone numbers at once for validity, VoIP indicators, and carrier distribution.</p>
+          </div>
+        </header>
+
+        <form class="search-card" id="batchForm">
+          <div class="field">
+            <label for="batchInput">Phone Numbers (one per line or comma-separated)</label>
+            <textarea id="batchInput" rows="5" placeholder="+1 415 555 2671&#10;+44 20 7946 0958&#10;+91 98201 98201"></textarea>
+          </div>
+          <div class="input-row mt-12">
+            <div class="field small">
+              <label for="batchRegion">Default Region</label>
+              <input id="batchRegion" type="text" placeholder="US" maxlength="4" />
+            </div>
+            <div class="field action">
+              <button type="submit" class="btn-primary">Run Batch Scan</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="batchResults" class="results-area hidden"></div>
+      </section>
+
+      <!-- Network Recon Panel -->
+      <section class="panel" id="tab-network">
+        <header class="panel-header">
+          <div>
+            <h1>Domain &amp; IP Reconnaissance</h1>
+            <p>Inspect DNS records, reverse DNS, TLS certificates, HTTP security headers, and GeoIP/ASN telemetry.</p>
+          </div>
+        </header>
+
+        <form class="search-card" id="networkForm">
+          <div class="input-row">
+            <div class="field grow">
+              <label for="networkInput">Domain, URL, or IP Address</label>
+              <input id="networkInput" type="text" placeholder="e.g. github.com or 1.1.1.1" required />
+            </div>
+            <div class="field action">
+              <button type="submit" class="btn-primary">Recon Target</button>
+            </div>
+          </div>
+          <div class="quick-chips">
+            <span>Try sample:</span>
+            <button type="button" class="chip" data-fill-network="github.com">github.com</button>
+            <button type="button" class="chip" data-fill-network="1.1.1.1">1.1.1.1</button>
+          </div>
+        </form>
+
+        <div id="networkResults" class="results-area hidden"></div>
+      </section>
+
+      <!-- Identity Panel -->
+      <section class="panel" id="tab-identity">
+        <header class="panel-header">
+          <div>
+            <h1>Email &amp; Username Footprinter</h1>
+            <p>Check disposable email domains, Gravatar profiles, GitHub presence, and cross-platform OSINT links.</p>
+          </div>
+        </header>
+
+        <form class="search-card" id="identityForm">
+          <div class="input-row">
+            <div class="field grow">
+              <label for="identityInput">Email Address or Username</label>
+              <input id="identityInput" type="text" placeholder="e.g. torvalds or investigator@example.com" required />
+            </div>
+            <div class="field action">
+              <button type="submit" class="btn-primary">Trace Identity</button>
+            </div>
+          </div>
+          <div class="quick-chips">
+            <span>Try sample:</span>
+            <button type="button" class="chip" data-fill-identity="torvalds">torvalds</button>
+            <button type="button" class="chip" data-fill-identity="test@mailinator.com">test@mailinator.com</button>
+          </div>
+        </form>
+
+        <div id="identityResults" class="results-area hidden"></div>
+      </section>
+
+      <!-- File & Hash Panel -->
+      <section class="panel" id="tab-file">
+        <header class="panel-header">
+          <div>
+            <h1>File Metadata &amp; Hash Analyzer</h1>
+            <p>Compute MD5/SHA-1/SHA-256 hashes, detect magic-byte file types, extract PNG/JPEG EXIF metadata, and check threat intel.</p>
+          </div>
+        </header>
+
+        <form class="search-card" id="fileForm">
+          <div class="input-row">
+            <div class="field grow">
+              <label for="fileInput">Select File or Image (max 10 MB)</label>
+              <input id="fileInput" type="file" required />
+            </div>
+            <div class="field action">
+              <button type="submit" class="btn-primary">Analyze File</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="fileResults" class="results-area hidden"></div>
+      </section>
+
+      <!-- Case Vault Panel -->
+      <section class="panel" id="tab-cases">
+        <header class="panel-header">
+          <div>
+            <h1>Investigation Case Vault</h1>
+            <p>Persistent SQLite evidence store. Review findings, update analyst notes, and export Markdown reports.</p>
+          </div>
+          <div class="vault-search">
+            <input id="caseSearchInput" type="search" placeholder="Filter cases by target, title, or tag..." />
+          </div>
+        </header>
+
+        <div id="casesList" class="cases-grid"></div>
+      </section>
+
+      <!-- Integrations Panel -->
+      <section class="panel" id="tab-settings">
+        <header class="panel-header">
+          <div>
+            <h1>External Scanner Integrations</h1>
+            <p>Optionally connect a running PhoneInfoga REST API (`phoneinfoga serve --no-client`) or Numverify API key.</p>
+          </div>
+        </header>
+
+        <form class="search-card" id="settingsForm">
+          <div class="field">
+            <label for="phoneinfogaUrl">PhoneInfoga REST API URL (Optional)</label>
+            <input id="phoneinfogaUrl" type="url" placeholder="http://127.0.0.1:5000" />
+            <small class="hint">If you run PhoneInfoga locally via Docker or Go, Serpent's Eye will bridge `/api/numbers/.../scan/local`.</small>
+          </div>
+          <div class="field mt-16">
+            <label for="numverifyKey">Numverify API Key (Optional)</label>
+            <input id="numverifyKey" type="password" placeholder="Enter Numverify access key" />
+            <small class="hint">Stored locally in your browser's localStorage and sent only when scanning phone numbers.</small>
+          </div>
+          <div class="mt-16">
+            <button type="submit" class="btn-primary">Save Integration Settings</button>
+            <button type="button" id="clearSettingsBtn" class="btn-ghost">Clear</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Save Case Modal -->
+  <div class="modal-backdrop hidden" id="caseModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Save Finding to Case Vault</h2>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+      <form id="saveCaseForm">
+        <div class="field">
+          <label for="caseTitle">Case Title</label>
+          <input id="caseTitle" type="text" required />
+        </div>
+        <div class="input-row mt-12">
+          <div class="field grow">
+            <label for="caseRisk">Risk / Priority</label>
+            <select id="caseRisk">
+              <option value="INFO">INFO</option>
+              <option value="LOW">LOW</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="HIGH">HIGH</option>
+              <option value="CRITICAL">CRITICAL</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label for="caseTags">Tags (comma-separated)</label>
+            <input id="caseTags" type="text" placeholder="fraud, voip, triage" />
+          </div>
+        </div>
+        <div class="field mt-12">
+          <label for="caseNotes">Analyst Notes</label>
+          <textarea id="caseNotes" rows="4" placeholder="Record context, attribution leads, or next steps..."></textarea>
+        </div>
+        <div class="modal-actions mt-16">
+          <button type="button" class="btn-ghost" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Save Case</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
